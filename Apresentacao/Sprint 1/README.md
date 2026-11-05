@@ -26,11 +26,11 @@ Foi apresentada a proposta e o escopo inicial do sistema. O material apresentado
 
 ## Material da apresentação
 
-Documento-base: apresentação “Monitoramento Veicular utilizando Rede CAN”, enviada pelo grupo em PDF. O arquivo da apresentação ainda deve ser anexado a esta pasta do repositório.
+[Apresentação “Monitoramento Veicular utilizando Rede CAN”](Monitoramento-Veicular-CAN.pdf), em PDF.
 
 ## Continuidade
 
-A sprint 2 está em desenvolvimento. As próximas atualizações deverão registrar os avanços confirmados pelo grupo, os testes realizados e as pendências.
+A evolução está registrada nas [sprint 2](../Sprint%202/README.md) e [sprint 3](../Sprint%203/README.md).
 
 - [Proposta e objetivos](../../Documentacao/01-Introducão.md)
 - [Arquitetura e desenvolvimento](../../Documentacao/03-Desenvolvimento.md)

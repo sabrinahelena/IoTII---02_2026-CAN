@@ -1,8 +1,11 @@
 # BackEnd
 
-Nesta etapa, o firmware utiliza o **Firebase Realtime Database** para armazenar os dados do veículo. Não foi fornecida implementação de API própria.
+O projeto utiliza o **Firebase** como backend, sem API própria:
 
-Os dados ficam em `/telemetria/atual` e `/telemetria/historico`. A forma de acesso pelo aplicativo e as regras de autorização ainda devem ser definidas e comprovadas.
+- **Realtime Database:** armazena os dados do veículo em `/telemetria/atual` e `/telemetria/historico`.
+- **Authentication:** login por e-mail e senha, com uma conta para o ESP32 e contas próprias para quem usa o app.
+
+O ESP32 grava pelo firmware, e o aplicativo lê diretamente do banco pelo SDK do Firebase, depois do login. As regras atuais e o próximo passo de segurança estão em [Arquitetura e segurança](../Documentacao/07-Arquitetura-e-Seguranca.md).
 
 - [Banco de dados](../DB/README.md)
 - [Arquitetura e segurança](../Documentacao/07-Arquitetura-e-Seguranca.md)

@@ -12,33 +12,33 @@
 
 ## Resumo
 
-O projeto propõe acompanhar o funcionamento diário do veículo por meio da coleta de informações da rede CAN, armazenamento e visualização em aplicativo. Na sprint 2, o firmware recebido utiliza ESP32 e MCP2515 e implementa leitura e interpretação de mensagens, conexão Wi-Fi e envio ao Firebase Realtime Database.
+O projeto propõe acompanhar o funcionamento diário do veículo por meio da coleta de informações da rede CAN, armazenamento e visualização em aplicativo. O firmware utiliza ESP32 e MCP2515 e implementa leitura e interpretação de mensagens, conexão Wi-Fi e envio ao Firebase Realtime Database, onde já há amostras reais gravadas.
 
-Os sinais contemplados são RPM, velocidade, temperatura do líquido de arrefecimento, ignição, combustível, freio e estado do motor. O ar-condicionado também está no código, mas permanece não testado. O aplicativo está em desenvolvimento no Android Studio; sua execução e integração ainda estão pendentes.
+Os sinais contemplados são RPM, velocidade, temperatura do líquido de arrefecimento, ignição, combustível, freio e estado do motor. O ar-condicionado também está no código, mas permanece não testado. O aplicativo, em Flutter, tem login pelo Firebase Authentication e lê os dados do banco. O sistema ainda não foi testado com o carro em movimento e há problemas de leitura em aberto, como 128 km/h com o carro parado.
 
 ## Arquitetura de rede e comunicação
 
-**Veículo (CAN) → MCP2515 (SPI) → ESP32 → Wi-Fi/Internet → Firebase Realtime Database → aplicativo Android (integração pendente)**
+**Veículo (CAN) → MCP2515 (SPI) → ESP32 → Wi-Fi/Internet → Firebase Realtime Database → aplicativo Android**
 
 A arquitetura mantém o fluxo apresentado na sprint 1. O firmware está configurado para CAN a 50 kbit/s, oscilador do MCP2515 de 8 MHz, CS no GPIO 5 e INT no GPIO 4. Esses parâmetros devem corresponder ao hardware e veículo utilizados.
 
-O estado atual é atualizado em `/telemetria/atual`; novas amostras são adicionadas a `/telemetria/historico`. O envio é programado para cada segundo quando o Firebase está pronto. A data/hora é obtida por NTP em UTC-3.
+O estado atual é atualizado em `/telemetria/atual`; novas amostras são adicionadas a `/telemetria/historico`. O envio é programado para cada segundo quando o Firebase está pronto. A data/hora é obtida por NTP em UTC-3. Depois do login, o aplicativo acompanha o estado atual em tempo real e consulta o histórico por dia.
 
 ## Situação do projeto
 
 | Etapa | Situação |
 | --- | --- |
 | Sprint 1 | Apresentada: problema, proposta e arquitetura |
-| Sprint 2 | Em preparação: firmware CAN/Firebase e documentação técnica recebidos; app em desenvolvimento |
-| Sprint 3 | Registro futuro |
+| Sprint 2 | Apresentada: firmware, estrutura dos dados, telas do app e autenticação |
+| Sprint 3 | Em preparação: gravação de dados reais e leitura pelo aplicativo |
 
-A existência de código não comprova execução ou aprovação de testes. Evidências do hardware, gravações no Firebase e integração do app serão registradas em [Testes](Documentacao/04-Testes.md).
+A existência de código não comprova execução ou aprovação de testes. O que já foi observado e o que falta testar estão em [Testes](Documentacao/04-Testes.md).
 
 ## Segurança
 
 As configurações privadas ficam em um arquivo local `secrets.h`, excluído do versionamento. O repositório oferece apenas `secrets.example.h` com valores fictícios.
 
-O firmware utiliza autenticação Firebase por e-mail/senha. A versão recebida chama `set_ssl_client_insecure_and_buffer`, desativando a validação do certificado TLS: essa limitação permanece no código e deve ser corrigida e testada. As regras de autorização do banco não foram fornecidas. Consulte [Arquitetura e segurança](Documentacao/07-Arquitetura-e-Seguranca.md).
+O firmware utiliza autenticação Firebase por e-mail/senha. A versão recebida chama `set_ssl_client_insecure_and_buffer`, desativando a validação do certificado TLS: essa limitação permanece no código e deve ser corrigida e testada. As regras do banco permitem leitura e escrita a qualquer usuário autenticado, e o cadastro no app é aberto; restringir a escrita é um próximo passo. Consulte [Arquitetura e segurança](Documentacao/07-Arquitetura-e-Seguranca.md).
 
 ## Objetivos
 
@@ -54,9 +54,9 @@ O firmware utiliza autenticação Firebase por e-mail/senha. A versão recebida 
 | [Código do equipamento](Codigo/README.md) | Firmware ESP32 e configuração local |
 | [BackEnd](Back/README.md) | Acesso aos dados via Firebase |
 | [FrontEnd](Front/README.md) | Área preservada do template |
-| [Aplicativo](App/README.md) | App em desenvolvimento no Android Studio |
+| [Aplicativo](App/README.md) | Código do app Android em Flutter, telas, situação e como rodar |
 | [Banco de dados](DB/README.md) | Estrutura e exemplos de telemetria |
-| [Manual de utilização](Manual/manual%20de%20utilização.md) | Área preservada para instruções de uso |
+| [Manual de utilização](Manual/manual%20de%20utilização.md) | Instruções de uso do aplicativo |
 
 ## Apresentações
 
@@ -75,7 +75,7 @@ O firmware utiliza autenticação Firebase por e-mail/senha. A versão recebida 
 - [Referências](Documentacao/06-Referências.md)
 - [Arquitetura e segurança](Documentacao/07-Arquitetura-e-Seguranca.md)
 - [Campos de telemetria](Documentacao/08-Telemetria-CAN-Firebase.md)
-- [Documentação técnica enviada pelo grupo](Documentacao/Anexos/documentacao_telemetria_veicular_can_firebase.pdf)
+- [Documentação técnica enviada pelo grupo](Documentacao/documentacao_telemetria_veicular_can_firebase.pdf)
 
 ## Acompanhamento
 

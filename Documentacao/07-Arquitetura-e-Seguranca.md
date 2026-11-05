@@ -8,7 +8,7 @@ flowchart TD
  C -->|"SPI"| E["ESP32"]
  E -->|"Wi-Fi e Internet: TLS"| F["Firebase Realtime Database"]
  N["Servidores NTP"] -->|"Sincronização de horário"| E
- F -.->|"Consulta planejada"| A["Aplicativo Android em desenvolvimento"]
+ F -->|"Internet: TLS, após login"| A["Aplicativo Android"]
 ```
 
 | Trecho | Configuração ou estado |
@@ -18,11 +18,13 @@ flowchart TD
 | ESP32 → rede | Wi-Fi com SSID/senha privados |
 | ESP32 → Firebase | Cliente TLS e FirebaseClient; autenticação por e-mail/senha |
 | ESP32 → NTP | pool.ntp.org e time.nist.gov; UTC-3 |
-| Firebase → aplicativo | Integração pendente; app em desenvolvimento no Android Studio |
+| Firebase → aplicativo | SDK do Firebase; escuta do estado atual e consulta do histórico por dia, depois do login |
 
 ## Segurança presente no código
 
-- Autenticação Firebase com e-mail/senha.
+- Autenticação Firebase com e-mail/senha, no firmware e no aplicativo.
+- Senha de quem usa o app armazenada e validada pelo Firebase, sem ficar no aplicativo.
+- Recuperação de senha por e-mail, com mensagem que não revela quais e-mails têm cadastro.
 - Uso de cliente TLS na comunicação com o Firebase.
 - Credenciais e identificadores de ambiente separados em arquivo local excluído do versionamento na versão preparada para publicação.
 
@@ -32,9 +34,30 @@ flowchart TD
 
 A chamada `set_ssl_client_insecure_and_buffer(ssl_client)` desativa a validação do certificado. Não é correto apresentar a conexão como plenamente autenticada e segura: falta comprovar a identidade do servidor. Corrigir essa configuração conforme a versão da biblioteca e testar a validação de certificados.
 
-### Autorização no banco
+### Regras do banco
 
-As regras do Firebase não foram fornecidas. A autenticação do cliente, isoladamente, não demonstra restrição adequada de leitura/escrita. Documentar e testar regras que autorizem apenas usuários/dispositivos previstos e validem formato e limites dos dados.
+Na consulta de 04/11/2026, as regras eram `".read": "auth != null"` e `".write": "auth != null"`. Como o cadastro no app é aberto, qualquer pessoa que criar uma conta pode ler, alterar ou apagar a telemetria. O próprio console do Firebase alerta sobre isso.
+
+Proposta, ainda não aplicada: só a conta do ESP32 escreve, e quem está logado só lê.
+
+```json
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "telemetria": {
+      ".read": "auth != null",
+      ".write": "auth.uid === 'UID_DA_CONTA_DO_ESP32'"
+    }
+  }
+}
+```
+
+Aplicar e testar com o ESP32 ligado: um UID incorreto impede a gravação. Depois, validar também o formato e os limites dos dados.
+
+### Separação por veículo
+
+O ESP32 grava sempre em `/telemetria`, sem identificar veículo ou dono. Toda conta vê os mesmos dados, e o cadastro de veículo fica só no celular. Para separar, cada ESP32 precisaria gravar em um caminho próprio, com o vínculo entre usuário e dispositivo registrado no banco e aplicado nas regras.
 
 ### Rede CAN
 
@@ -46,7 +69,7 @@ Copiar `secrets.example.h` para `secrets.h` apenas localmente. Não enviar o arq
 
 ### Dados e disponibilidade
 
-Não há fila offline ou retentativa por amostra explícita no código. Wi-Fi ausente pode bloquear a inicialização. Temperatura e combustível preservam os últimos valores após timeout, sem marcador de atualização. O timestamp pode ser inválido se o NTP falhar. Essas limitações devem aparecer nos testes e na interpretação do aplicativo.
+Não há fila offline ou retentativa por amostra explícita no código. Wi-Fi ausente pode bloquear a inicialização. Temperatura e combustível preservam os últimos valores após timeout, sem marcador de atualização. O timestamp pode ser inválido se o NTP falhar. O histórico não tem retenção definida. O aplicativo indica quando o dispositivo está offline e trata o timestamp inválido; os testes dessas situações ainda precisam ser registrados.
 
 ## Evidências para a apresentação
 

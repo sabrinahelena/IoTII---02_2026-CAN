@@ -12,7 +12,7 @@
 4. Selecionar placa e porta correspondentes ao ESP32 e compilar.
 5. Conferir oscilador, velocidade CAN, ligações e alimentação antes da execução.
 
-A versão recebida referencia `SSL_CLIENT` e `set_ssl_client_insecure_and_buffer`, mas não inclui suas definições. Confirmar no ambiente original se são fornecidas por um arquivo auxiliar ou configuração da biblioteca e documentar esse requisito. Não foi comprovada compilação desta versão.
+A versão recebida referencia `SSL_CLIENT` e `set_ssl_client_insecure_and_buffer`, mas não inclui suas definições. Confirmar no ambiente original se são fornecidas por um arquivo auxiliar ou configuração da biblioteca e documentar esse requisito. O grupo já executou o firmware e gravou dados no Firebase; falta confirmar se a versão executada é igual à publicada aqui.
 
 ## Configuração CAN
 
@@ -25,6 +25,6 @@ A versão recebida referencia `SSL_CLIENT` e `set_ssl_client_insecure_and_buffer
 
 ## Segurança e limites
 
-`secrets.h` é ignorado por uma regra local em [telemetria_firebase/.gitignore](telemetria_firebase/.gitignore). Não versionar o original com valores reais. A chamada de TLS insecure permanece como na versão recebida; não representa validação do certificado.
+`secrets.h` é ignorado pelo Git por meio de [telemetria_firebase/.gitignore](telemetria_firebase/.gitignore). Não versionar o original com valores reais. A chamada de TLS insecure permanece como na versão recebida; não representa validação do certificado.
 
 Consulte [arquitetura e segurança](../Documentacao/07-Arquitetura-e-Seguranca.md) e [campos](../Documentacao/08-Telemetria-CAN-Firebase.md).

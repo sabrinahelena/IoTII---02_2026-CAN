@@ -1,7 +1,9 @@
 # Sprint 2
 
-**Situação:** em preparação para a apresentação de 09/10/2026.  
-**Aplicativo:** em desenvolvimento no Android Studio.
+**Situação:** apresentada. [Slides da apresentação](Sprint%202%20-%20Monitoramento%20Veicular%20CAN.pdf).  
+**Evolução posterior:** ver [sprint 3](../Sprint%203/README.md).
+
+Este documento registra o estado do projeto na sprint 2.
 
 ## Critérios de avaliação
 
@@ -20,7 +22,8 @@
 - Separação entre estado atual e histórico.
 - Uso de NTP para data/hora.
 - Documentação técnica dos campos recebida do grupo.
-- Aplicativo em desenvolvimento no Android Studio.
+- Primeiras telas do aplicativo, ainda sem dados do banco.
+- Login, cadastro e recuperação de senha com Firebase Authentication.
 
 Os avanços acima são identificados no código e na documentação. Testes de execução e integração dependem de evidências do grupo.
 
@@ -46,11 +49,9 @@ A documentação da sprint 1 já consta no repositório. Os modelos de tarefas f
 
 ## Material
 
-- [Documentação técnica do grupo](../../Documentacao/Anexos/documentacao_telemetria_veicular_can_firebase.pdf)
+- [Documentação técnica do grupo](../../Documentacao/documentacao_telemetria_veicular_can_firebase.pdf)
 - [Arquitetura e segurança](../../Documentacao/07-Arquitetura-e-Seguranca.md)
 - [Telemetria](../../Documentacao/08-Telemetria-CAN-Firebase.md)
 - [Firmware](../../Codigo/README.md)
 - [Testes e limitações](../../Documentacao/04-Testes.md)
 - [Tarefas e acompanhamento](../../Documentacao/09-Acompanhamento.md)
-
-Os slides finais e as evidências de demonstração ainda serão anexados pelo grupo.

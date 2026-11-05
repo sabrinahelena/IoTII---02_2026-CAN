@@ -2,7 +2,7 @@
 
 ## Organização
 
-O trabalho é desenvolvido em grupo, com acompanhamento por sprints. A sprint 1 apresentou o problema, a proposta e a arquitetura geral. A sprint 2 está em desenvolvimento.
+O trabalho é desenvolvido em grupo, com acompanhamento por sprints. A sprint 1 apresentou o problema, a proposta e a arquitetura geral. A sprint 2 apresentou o firmware, a estrutura dos dados, as telas e a autenticação. A sprint 3 apresenta a gravação de dados reais e a leitura pelo aplicativo.
 
 ## Divisão de papéis
 
@@ -21,11 +21,17 @@ As apresentações e a documentação de cada sprint devem registrar as entregas
 - **GitHub Projects:** quadro proposto na sprint 1; configuração a confirmar.
 
 - **Android Studio:** ambiente utilizado para desenvolvimento do aplicativo.
-- **Firebase Realtime Database:** serviço de armazenamento adotado no firmware.
+- **Flutter:** framework do aplicativo.
+- **Firebase Realtime Database:** serviço de armazenamento dos dados.
+- **Firebase Authentication:** login do ESP32 e de quem usa o aplicativo.
 - **Monitor Serial:** saída de telemetria e mensagens de diagnóstico prevista no código.
 
 ## Atualização para a sprint 2
 
 A documentação da proposta e da sprint 1 foi adicionada ao repositório. O firmware e a documentação técnica foram enviados por Gabriela para publicação e análise. O aplicativo permanece em desenvolvimento.
 
-Na consulta de 09/10/2026, não foram encontradas issues cadastradas. Os critérios e os modelos para acompanhamento estão em [Acompanhamento](09-Acompanhamento.md). Não foram definidos responsáveis ou prazos neste registro.
+## Atualização para a sprint 3
+
+O ESP32 passou a gravar dados reais no Firebase, e o aplicativo passou a ler esses dados.
+
+Na consulta de 05/11/2026, não foram encontradas issues cadastradas. Os critérios e os modelos para acompanhamento estão em [Acompanhamento](09-Acompanhamento.md). Não foram definidos responsáveis ou prazos neste registro.

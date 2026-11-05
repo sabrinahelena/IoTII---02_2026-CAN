@@ -1,6 +1,6 @@
 # Telemetria CAN e Firebase
 
-Base: código enviado por Gabriela e [documentação técnica do grupo](Anexos/documentacao_telemetria_veicular_can_firebase.pdf). Os índices dos bytes abaixo começam em zero.
+Base: código enviado por Gabriela e [documentação técnica do grupo](documentacao_telemetria_veicular_can_firebase.pdf). Os índices dos bytes abaixo começam em zero.
 
 ## Sinais interpretados
 
@@ -39,3 +39,13 @@ O código também calcula `motor.arCondicionado` a partir do bit 7 do byte 2 do 
 - Temperatura e combustível não são zerados por esse timeout.
 
 Ausência de comunicação pode ser classificada como desligamento. Valores mantidos em memória não comprovam leitura recente. Não há indicadores de frescor por sinal nesta versão.
+
+## Problemas de leitura conhecidos
+
+### Velocidade com o carro parado
+
+O sistema já mostrou **128 km/h com o carro parado**. A causa ainda não foi confirmada, e o sistema ainda não foi testado com o carro em movimento.
+
+Pela fórmula atual, 128 km/h corresponde a um valor bruto entre 0x6800 e 0x680F, ou seja, um único bit (0x0800) acima do limite de 24576 (0x6000). Hipótese a verificar: esse bit pode indicar outra informação, e não velocidade. O próximo passo é registrar os bytes do ID 0x180 no Monitor Serial e comparar com o painel, parado e em movimento.
+
+Enquanto isso, a velocidade não deve ser considerada validada. O aplicativo exibe o valor recebido, então o erro também pode afetar a velocidade máxima no Relatório e no Histórico. Um pico de 128 km/h ainda ultrapassa o limite padrão de 120 km/h do app.
