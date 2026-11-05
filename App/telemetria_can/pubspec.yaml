@@ -1,0 +1,45 @@
+name: telemetria_can
+description: "Telemetria Inteligente - Leitor CAN do carro com diagnóstico preditivo"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^2.0.0
+
+  # Gerenciamento de estado
+  provider: ^6.1.2
+
+  # Banco de dados local
+  sqflite: ^2.3.3
+  path: ^1.9.0
+  path_provider: ^2.1.3
+
+  # Firebase (autenticação e Realtime Database)
+  firebase_core: ^4.15.0
+  firebase_auth: ^6.7.0
+  firebase_database: ^12.6.1
+
+  # Comunicação com o backend/dispositivo (HTTP REST)
+  dio: ^5.5.0
+
+  # Mapa: google_maps_flutter removido até existir GPS no dispositivo
+  # (ver lib/screens/map/map_screen.dart).
+
+  # Gráficos (tela de Relatório/Histórico)
+  fl_chart: ^1.2.0
+
+  # Utilitários
+  intl: ^0.20.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
