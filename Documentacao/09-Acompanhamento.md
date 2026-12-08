@@ -48,7 +48,8 @@ Definir o acesso do app ao Firebase, sem API própria.
 - [x] Registrar exemplo de consulta sem identificadores privados.
 - [ ] Configurar e testar regras de leitura.
 - [x] Separar os dados por ESP32 (`/telemetria/<ID do ESP32>`) e ler no app pelo cadastro do veículo.
-- [ ] Registrar no banco o vínculo entre usuário e ESP32 e aplicar nas regras.
+- [x] Registrar no banco o vínculo entre usuário e ESP32 (`/usuarios/<uid>/veiculo`).
+- [ ] Aplicar esse vínculo nas regras do banco.
 
 ## Coletar informações pelo aplicativo
 

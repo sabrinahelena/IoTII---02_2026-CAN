@@ -17,16 +17,10 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<VehicleProvider>().loadVehicles();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final vehicle = context.watch<VehicleProvider>().selectedVehicle;
+    // O veículo é carregado pelo VehicleProvider quando alguém faz login.
+    final vehicles = context.watch<VehicleProvider>();
+    final vehicle = vehicles.selectedVehicle;
     final telemetry = context.watch<TelemetryProvider>();
     final data = telemetry.current;
 
@@ -45,7 +39,8 @@ class _HomeScreenState extends State<HomeScreen> {
         _ConnectionBanner(
           hasDevice: telemetry.deviceId != null,
           hasVehicle: vehicle != null,
-          loading: telemetry.isLoading,
+          vehicleError: vehicles.hasLoadError,
+          loading: vehicles.isLoading || telemetry.isLoading,
           data: data,
           online: telemetry.isDeviceOnline,
           hasError: telemetry.hasLoadError,
@@ -121,6 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
 class _ConnectionBanner extends StatelessWidget {
   final bool hasDevice;
   final bool hasVehicle;
+  final bool vehicleError;
   final bool loading;
   final VehicleSnapshotModel? data;
   final bool online;
@@ -129,6 +125,7 @@ class _ConnectionBanner extends StatelessWidget {
   const _ConnectionBanner({
     required this.hasDevice,
     required this.hasVehicle,
+    required this.vehicleError,
     required this.loading,
     required this.data,
     required this.online,
@@ -141,7 +138,15 @@ class _ConnectionBanner extends StatelessWidget {
     final String text;
     final Color color;
 
-    if (!hasDevice) {
+    if (vehicleError && !hasVehicle) {
+      icon = Icons.error_outline;
+      text = 'Não foi possível carregar o seu veículo. Abra o Perfil para tentar de novo.';
+      color = AppColors.danger;
+    } else if (loading && !hasDevice) {
+      icon = Icons.hourglass_empty;
+      text = 'Carregando o seu veículo...';
+      color = AppColors.textLight;
+    } else if (!hasDevice) {
       icon = Icons.link_off;
       text = hasVehicle
           ? 'O ID do dispositivo do veículo é inválido. Corrija no Perfil.'

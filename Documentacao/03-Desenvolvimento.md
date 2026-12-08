@@ -56,7 +56,7 @@ O aplicativo usa Flutter e Dart, Firebase Authentication para login, Firebase Re
 
 O ESP32 envia dados ao Firebase por Wi-Fi/Internet, e o aplicativo lê esses dados depois do login. Não há conexão direta entre o app e o ESP32 nem backend próprio.
 
-O app lê o ESP32 informado no cadastro do veículo: escuta `/telemetria/<ID do ESP32>/atual` em tempo real e consulta `/telemetria/<ID do ESP32>/historico` por dia. O cadastro do veículo fica só no celular; o vínculo entre usuário e ESP32 ainda não está no banco.
+O app lê o ESP32 informado no cadastro do veículo: escuta `/telemetria/<ID do ESP32>/atual` em tempo real e consulta `/telemetria/<ID do ESP32>/historico` por dia. O veículo de cada conta, com o ID do ESP32, fica em `/usuarios/<uid>/veiculo`.
 
 ## Soluções implementadas e pendências
 
@@ -68,7 +68,7 @@ O app lê o ESP32 informado no cadastro do veículo: escuta `/telemetria/<ID do 
 | Guardar dados recentes e passados | Estado atual e histórico no Firebase | Definir retenção |
 | Associar horário às amostras | NTP com UTC-3; o app trata horário inválido usando o horário da chave de push | Testar falha de sincronização |
 | Saber se os dados são recentes | App compara o horário da amostra com o atual e mostra offline depois de 75 s | Testar com o ESP32 ligado e desligado |
-| Separar os dados por veículo | Cada ESP32 grava em `/telemetria/<ID do ESP32>`; o app usa o ID do cadastro do veículo | Registrar o vínculo usuário–ESP32 no banco e aplicar nas regras |
+| Separar os dados por veículo | Cada ESP32 grava em `/telemetria/<ID do ESP32>`; o veículo de cada conta, com o ID, fica em `/usuarios/<uid>/veiculo` | Aplicar o vínculo nas regras do banco |
 | Reduzir o volume do histórico | Firmware grava médias de 30 s e eventos de estado | Picos curtos não aparecem nas médias |
 | Amostras zeradas quando o ESP32 liga | App ignora amostras sem nenhum dado CAN | Corrigir no firmware |
 | Consultar o histórico sem baixar tudo | Filtro por chave de push e resumo de dias passados guardado no celular | Registrar teste com dados reais |

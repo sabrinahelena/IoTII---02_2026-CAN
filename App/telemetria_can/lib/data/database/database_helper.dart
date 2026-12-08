@@ -5,7 +5,8 @@ import 'package:sqflite/sqflite.dart';
 /// Banco SQLite local do app. Tabelas:
 /// - users: NÃO É MAIS USADA — login/cadastro agora são pelo Firebase Auth.
 ///   A tabela continua sendo criada só pra não precisar de migração.
-/// - vehicles: dados do carro cadastrado
+/// - vehicles: NÃO É MAIS USADA — o veículo agora fica no Firebase, na conta
+///   de cada usuário (/usuarios/{uid}/veiculo).
 /// - telemetry_readings, ignition_events: NÃO SÃO MAIS USADAS — a telemetria
 ///   agora vem do Firebase. Continuam só pra não precisar apagar tabelas.
 /// - daily_summaries: resumo de dias passados, pra não baixar de novo do Firebase

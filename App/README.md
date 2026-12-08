@@ -9,7 +9,8 @@ O código está em [telemetria_can](telemetria_can).
 - Flutter e Dart, com desenvolvimento no Android Studio.
 - Firebase Authentication: login por e-mail e senha.
 - Firebase Realtime Database: leitura da telemetria.
-- SQLite local: veículo cadastrado, limite de velocidade e resumo de dias passados.
+- Firebase Realtime Database: veículo de cada conta, em `/usuarios/<uid>/veiculo`.
+- SQLite local: limite de velocidade e resumo de dias passados.
 - Provider: gerenciamento de estado.
 
 ## Telas
@@ -40,7 +41,7 @@ O código está em [telemetria_can](telemetria_can).
 
 - Não testado com o carro em movimento.
 - O app exibe os valores recebidos sem filtrar leituras incorretas, como [128 km/h com o carro parado](../Documentacao/08-Telemetria-CAN-Firebase.md#problemas-de-leitura-conhecidos).
-- O cadastro do veículo fica só no celular. O vínculo entre usuário e ESP32 ainda não está no banco, então qualquer conta que informar o ID consegue ler os dados daquele ESP32.
+- O veículo de cada conta fica no Firebase, mas as regras do banco ainda não usam esse vínculo: qualquer conta logada consegue ler qualquer ESP32 se souber o ID.
 - Como os valores são médias de 30 s, picos curtos (por exemplo, a velocidade máxima) não aparecem.
 - O campo de ar-condicionado é lido, mas não é mostrado, porque o sinal não foi testado.
 

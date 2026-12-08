@@ -19,7 +19,21 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vehicle = context.watch<VehicleProvider>().selectedVehicle;
+    final vehicles = context.watch<VehicleProvider>();
+    final vehicle = vehicles.selectedVehicle;
+
+    // Sem saber se a conta já tem veículo, não oferece cadastrar: o novo
+    // substituiria o que já está salvo.
+    final Widget? vehicleStatus = vehicle != null
+        ? null
+        : vehicles.isLoading
+            ? const Padding(
+                padding: EdgeInsets.all(48),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            : vehicles.hasLoadError
+                ? _LoadError(onRetry: vehicles.loadVehicles)
+                : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -35,7 +49,7 @@ class ProfileScreen extends StatelessWidget {
       body: vehicle == null
           ? ListView(
               children: [
-                _EmptyState(onAdd: () => _openForm(context, null)),
+                vehicleStatus ?? _EmptyState(onAdd: () => _openForm(context, null)),
                 const _AccountSection(),
               ],
             )
@@ -145,6 +159,42 @@ class _AccountSection extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(50),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LoadError extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const _LoadError({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        children: [
+          const Icon(Icons.cloud_off_outlined, size: 64, color: AppColors.textLight),
+          const SizedBox(height: 12),
+          const Text(
+            'Não foi possível carregar o seu veículo',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Verifique a internet e tente de novo.',
+            style: TextStyle(color: AppColors.textLight),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          OutlinedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Tentar de novo'),
           ),
         ],
       ),

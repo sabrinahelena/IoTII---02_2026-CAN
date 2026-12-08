@@ -1,27 +1,22 @@
-import '../database/database_helper.dart';
+import 'package:firebase_database/firebase_database.dart';
+
 import '../models/vehicle_model.dart';
 
+/// Veículo de cada usuário, no Firebase em /usuarios/{uid}/veiculo. Assim cada
+/// conta vê só o próprio veículo, em qualquer celular.
 class VehicleRepository {
-  final _dbHelper = DatabaseHelper.instance;
+  final _firebase = FirebaseDatabase.instance;
 
-  Future<int> insertVehicle(VehicleModel vehicle) async {
-    final db = await _dbHelper.database;
-    return await db.insert('vehicles', vehicle.toMap());
+  DatabaseReference _ref(String uid) => _firebase.ref('usuarios/$uid/veiculo');
+
+  /// Null se o usuário ainda não cadastrou veículo.
+  Future<VehicleModel?> getVehicle(String uid) async {
+    final snapshot = await _ref(uid).get();
+    final value = snapshot.value;
+    return value is Map ? VehicleModel.fromJson(value) : null;
   }
 
-  Future<List<VehicleModel>> getAllVehicles() async {
-    final db = await _dbHelper.database;
-    final maps = await db.query('vehicles');
-    return maps.map((m) => VehicleModel.fromMap(m)).toList();
-  }
-
-  Future<int> updateVehicle(VehicleModel vehicle) async {
-    final db = await _dbHelper.database;
-    return await db.update(
-      'vehicles',
-      vehicle.toMap(),
-      where: 'id = ?',
-      whereArgs: [vehicle.id],
-    );
+  Future<void> saveVehicle(String uid, VehicleModel vehicle) {
+    return _ref(uid).set(vehicle.toJson());
   }
 }

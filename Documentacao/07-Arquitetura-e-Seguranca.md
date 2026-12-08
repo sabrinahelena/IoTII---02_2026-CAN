@@ -57,7 +57,30 @@ Aplicar e testar com o ESP32 ligado: um UID incorreto impede a gravação. Depoi
 
 ### Separação por veículo
 
-Desde dezembro de 2026, cada ESP32 grava em um caminho próprio, `/telemetria/<ID do ESP32>`, e o app lê o ESP32 informado no cadastro do veículo. Isso separa os dados por dispositivo, mas não protege: o cadastro do veículo fica só no celular, e as regras ainda deixam qualquer conta logada ler qualquer ESP32. Falta registrar no banco o vínculo entre usuário e dispositivo e aplicá-lo nas regras, por exemplo liberando a leitura de `/telemetria/<ID do ESP32>` só para o dono.
+Desde dezembro de 2026, cada ESP32 grava em um caminho próprio, `/telemetria/<ID do ESP32>`. O app guarda o veículo de cada conta, com o ID do ESP32, em `/usuarios/<uid>/veiculo` e lê só esse ESP32. Isso separa os dados, mas ainda não protege: as regras atuais deixam qualquer conta logada ler qualquer ESP32 e qualquer `/usuarios`. Falta aplicar o vínculo nas regras.
+
+Proposta para quando o grupo for apertar as regras (testar antes com o ESP32 ligado):
+
+```json
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "usuarios": {
+      "$uid": {
+        ".read": "auth.uid === $uid",
+        ".write": "auth.uid === $uid"
+      }
+    },
+    "telemetria": {
+      ".write": "auth.uid === 'UID_DA_CONTA_DO_ESP32'",
+      "$esp": {
+        ".read": "root.child('usuarios/' + auth.uid + '/veiculo/esp_id').val() === $esp"
+      }
+    }
+  }
+}
+```
 
 ### Rede CAN
 

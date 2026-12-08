@@ -8,9 +8,9 @@ import '../../providers/vehicle_provider.dart';
 
 /// Formulário de cadastro/edição do veículo.
 ///
-/// Se [vehicle] for null, é um cadastro novo (INSERT). Se vier preenchido,
-/// é uma edição (UPDATE) — os campos já chegam preenchidos com os dados
-/// atuais.
+/// Se [vehicle] for null, é um cadastro novo. Se vier preenchido, é uma
+/// edição — os campos já chegam preenchidos com os dados atuais. Nos dois
+/// casos o veículo é salvo na conta de quem está logado.
 class VehicleFormScreen extends StatefulWidget {
   final VehicleModel? vehicle;
 
@@ -61,7 +61,6 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
 
     final vehicleProvider = context.read<VehicleProvider>();
     final newVehicle = VehicleModel(
-      id: widget.vehicle?.id,
       brand: _brandController.text.trim(),
       model: _modelController.text.trim(),
       year: int.parse(_yearController.text.trim()),
@@ -69,13 +68,17 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
       canDeviceId: _deviceIdController.text.trim(),
     );
 
-    if (_isEditing) {
-      await vehicleProvider.updateVehicle(newVehicle);
-    } else {
-      await vehicleProvider.addVehicle(newVehicle);
+    try {
+      await vehicleProvider.saveVehicle(newVehicle);
+    } catch (error) {
+      debugPrint('Erro ao salvar o veículo: $error');
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível salvar o veículo. Verifique a internet e tente de novo.')),
+      );
+      return;
     }
-
-    setState(() => _saving = false);
 
     if (mounted) {
       Navigator.pop(context);

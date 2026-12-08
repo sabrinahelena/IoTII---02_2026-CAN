@@ -39,6 +39,7 @@ O sistema ainda **não foi testado com o carro em movimento** e ainda há proble
 | Todos os ESP32 gravavam no mesmo lugar | Cada ESP32 grava em `/telemetria/<ID do ESP32>` e o app lê o ID do cadastro do veículo |
 | Eventos de ignição | O app compara amostras seguidas e usa os eventos de estado gravados pelo firmware |
 | O ESP32 grava amostras zeradas ao ligar | O app ignora amostras sem nenhum dado CAN |
+| O veículo cadastrado aparecia para qualquer conta no mesmo celular | O veículo passou a ser salvo na conta, em `/usuarios/<uid>/veiculo` |
 | RPM zerado e temperatura retida distorcem as médias | RPM e velocidade consideram só o motor ligado; temperatura, só a ignição ligada |
 
 ## Problemas e limitações atuais
@@ -47,7 +48,7 @@ O sistema ainda **não foi testado com o carro em movimento** e ainda há proble
 - **Carro em movimento:** ainda não testado.
 - **Segurança das regras:** qualquer usuário logado pode ler e escrever no banco, e o cadastro no app é aberto.
 - **TLS no firmware:** a validação de certificado continua desativada na versão publicada.
-- **Vínculo usuário–ESP32:** os dados são separados por ESP32, mas o vínculo com o usuário fica só no celular; as regras ainda não impedem uma conta de ler outro ESP32.
+- **Regras do vínculo usuário–ESP32:** cada conta guarda o seu veículo e o ID do ESP32 no Firebase, mas as regras ainda não impedem uma conta de ler outro ESP32.
 - **Médias de 30 s:** picos curtos, como a velocidade máxima, não aparecem.
 - **Firmware novo:** o código com as médias de 30 s ainda não está no repositório.
 - **Mapa:** funcionalidade futura, pois o hardware não tem GPS.

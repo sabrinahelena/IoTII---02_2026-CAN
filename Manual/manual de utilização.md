@@ -22,6 +22,6 @@ Siga a [configuração do firmware](../Codigo/README.md) e ligue o ESP32 ao veí
 ### Atenção
 
 - O sistema ainda não foi testado com o carro em movimento, e a velocidade pode aparecer incorreta. Veja os [problemas conhecidos](../Documentacao/08-Telemetria-CAN-Firebase.md#problemas-de-leitura-conhecidos).
-- O app mostra os dados do ESP32 informado no cadastro do veículo. Esse cadastro fica só no celular.
+- O app mostra os dados do ESP32 informado no cadastro do veículo. Esse cadastro fica salvo na sua conta e aparece em qualquer celular em que você entrar.
 - Como os valores são médias de 30 s, picos curtos, como a velocidade máxima, não aparecem.
 - O mapa ainda não está disponível.

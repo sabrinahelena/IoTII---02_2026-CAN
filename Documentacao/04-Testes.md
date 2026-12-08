@@ -34,6 +34,7 @@ O firmware já foi executado, mas falta confirmar se a versão executada é igua
 | App: estado atual | Exibir a última amostra do banco | Observado; captura pendente |
 | App: tempo real | Atualizar a tela enquanto o ESP32 envia | Pendente, com ESP32 ligado |
 | App: online/offline | Mudar de estado quando o ESP32 para de enviar (75 s sem amostra) | Implementado; teste pendente |
+| App: veículo por conta | Duas contas no mesmo celular veem cada uma só o próprio veículo | Implementado; teste pendente |
 | App: formato de dezembro | Ler médias de 30 s, eventos de estado e freio numérico; ignorar amostras zeradas ao ligar | Testes automatizados com a sequência real de 05/12/2026; teste no app pendente |
 | App: Relatório e Histórico | Mostrar o resumo e os eventos de um dia com dados | Implementado; teste com dados reais a registrar |
 | Ar-condicionado | Confirmar sinal no veículo | Não testado, conforme documentação |

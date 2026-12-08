@@ -37,7 +37,9 @@ As chaves de push começam pelo horário de criação em milissegundos e ficam e
 
 O histórico inteiro não deve ser baixado, porque só cresce. Com médias de 30 s, um dia inteiro de envio teria cerca de 2.900 amostras, além dos eventos.
 
-O ID do ESP32 vem do cadastro do veículo no app.
+## Veículo de cada usuário
+
+O app guarda o veículo da conta logada em `/usuarios/<uid>/veiculo`, com os campos `marca`, `modelo`, `ano`, `placa` e `esp_id`. O `esp_id` diz de qual ESP32 o app lê a telemetria. Cada conta vê só o próprio veículo, em qualquer celular.
 
 ## Acesso e segurança
 
