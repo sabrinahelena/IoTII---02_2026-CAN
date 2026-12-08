@@ -23,7 +23,11 @@ class DeviceScreen extends StatelessWidget {
     final String statusText;
     final Color statusColor;
     final IconData statusIcon;
-    if (telemetry.hasLoadError) {
+    if (telemetry.deviceId == null) {
+      statusText = 'Nenhum dispositivo vinculado';
+      statusColor = AppColors.textLight;
+      statusIcon = Icons.link_off;
+    } else if (telemetry.hasLoadError) {
       statusText = 'Erro ao ler os dados';
       statusColor = AppColors.danger;
       statusIcon = Icons.error_outline;
@@ -78,6 +82,12 @@ class DeviceScreen extends StatelessWidget {
           Card(
             child: Column(
               children: [
+                _InfoRow(
+                  icon: Icons.developer_board_outlined,
+                  label: 'ID do dispositivo',
+                  value: telemetry.deviceId ?? 'Cadastre no Perfil, junto com o veículo',
+                ),
+                const Divider(height: 1),
                 _InfoRow(icon: Icons.schedule, label: 'Última leitura', value: lastReading),
                 const Divider(height: 1),
                 _InfoRow(
@@ -99,7 +109,11 @@ class DeviceScreen extends StatelessWidget {
                 Divider(height: 1),
                 _InfoRow(icon: Icons.cable, label: 'Rede CAN', value: '50 kbit/s'),
                 Divider(height: 1),
-                _InfoRow(icon: Icons.cloud_upload_outlined, label: 'Envio ao Firebase', value: 'A cada 1 segundo'),
+                _InfoRow(
+                  icon: Icons.cloud_upload_outlined,
+                  label: 'Envio ao Firebase',
+                  value: 'Média a cada 30 s e na hora em que o motor muda de estado',
+                ),
                 Divider(height: 1),
                 _InfoRow(icon: Icons.wifi, label: 'Wi-Fi', value: 'Configurado no firmware do dispositivo'),
               ],

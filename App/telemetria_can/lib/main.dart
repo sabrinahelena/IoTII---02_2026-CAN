@@ -34,7 +34,7 @@ class TelemetriaCanApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => VehicleProvider()),
-        ChangeNotifierProvider(create: (_) => TelemetryProvider()),
+        ChangeNotifierProvider(create: (context) => TelemetryProvider(context.read<VehicleProvider>())),
         ChangeNotifierProvider(create: (_) => SettingsProvider()),
       ],
       child: MaterialApp(

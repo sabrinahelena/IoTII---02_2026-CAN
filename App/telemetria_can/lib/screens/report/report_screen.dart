@@ -52,6 +52,7 @@ class _ReportScreenState extends State<ReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final hasDevice = context.watch<TelemetryProvider>().deviceId != null;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Relatório'),
@@ -83,6 +84,9 @@ class _ReportScreenState extends State<ReportScreen> {
                 if (snapshot.hasError) {
                   return const _Message('Não foi possível carregar os dados. Puxe a tela para baixo para tentar de novo.');
                 }
+                if (!hasDevice) {
+                  return const _Message('Cadastre seu veículo no Perfil, com o ID do dispositivo (ESP32), para ver o relatório.');
+                }
                 final summary = snapshot.data!;
                 if (summary.isEmpty) {
                   return const _Message('Sem leituras registradas nesse dia.');
@@ -111,7 +115,8 @@ class _ReportScreenState extends State<ReportScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      '${summary.sampleCount} leituras no dia. RPM e velocidade consideram só o motor ligado; temperatura, só a ignição ligada.',
+                      '${summary.sampleCount} leituras no dia. Cada leitura é a média de 30 s, então picos curtos não aparecem. '
+                      'RPM e velocidade consideram só o motor ligado; temperatura, só a ignição ligada.',
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 12, color: AppColors.textLight),
                     ),

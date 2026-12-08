@@ -156,4 +156,80 @@ void main() {
     expect(data.status, EngineStatus.desligado);
     expect(data.ignicao, isFalse);
   });
+
+
+  group('formato com média de 30 s (dez/2026)', () {
+    // Registros reais de telemetria/<ID>/historico em 05/12/2026, na ordem.
+    TimedSample real(
+      String time,
+      String tipo,
+      bool ignicao,
+      String status, {
+      int rpm = 0,
+      int temp = 0,
+      int comb = 46,
+      Object freio = 0,
+    }) {
+      final data = VehicleSnapshotModel.fromJson({
+        'esp_id': 'ESP32_TESTE',
+        'tipo': tipo,
+        'timestamp': '05/12/2026 $time',
+        'painel': {'ignicao': ignicao, 'combustivel_pct': comb},
+        'motor': {
+          'rpm': rpm,
+          'velocidade_kmh': 0,
+          'status': status,
+          'tempArref_c': temp,
+          'freio': freio,
+          'arCondicionado': true,
+        },
+      });
+      return TimedSample(time: data.timestamp!, data: data);
+    }
+
+    final day = [
+      // Ao ligar, antes do primeiro pacote CAN: tudo zerado, alternando.
+      real('13:41:27', 'evento_estado', false, 'partida', comb: 0),
+      real('13:41:27', 'evento_estado', false, 'desligado', comb: 0),
+      real('13:41:27', 'evento_estado', false, 'partida', comb: 0),
+      real('13:41:31', 'evento_estado', true, 'em_funcionamento', rpm: 405, temp: 85),
+      real('13:41:52', 'media_30s', true, 'em_funcionamento', rpm: 998, temp: 85),
+      real('13:42:22', 'media_30s', true, 'em_funcionamento', rpm: 638, temp: 85),
+      real('13:47:29', 'evento_estado', true, 'desligado', temp: 81),
+      real('13:47:52', 'media_30s', false, 'desligado', rpm: 494, temp: 80),
+      real('13:48:22', 'media_30s', false, 'desligado', temp: 78),
+      real('13:50:14', 'evento_estado', true, 'partida', temp: 72),
+      real('13:50:16', 'evento_estado', true, 'em_funcionamento', rpm: 775, temp: 77),
+      real('13:50:22', 'media_30s', true, 'em_funcionamento', rpm: 756, temp: 80, freio: 17.79),
+    ];
+
+    test('lê tipo, evento e freio em número', () {
+      final media = day.last.data;
+      expect(media.type, SampleType.media);
+      expect(media.freio, isTrue);
+      expect(day[4].data.freio, isFalse);
+      expect(day.first.data.type, SampleType.evento);
+      expect(VehicleSnapshotModel.fromJson(const {}).type, SampleType.leitura);
+    });
+
+    test('ignora as amostras zeradas da inicialização', () {
+      final summary = DailySummaryModel.fromSamples(day);
+      expect(summary.sampleCount, day.length - 3);
+    });
+
+    test('estatísticas usam só as médias', () {
+      final summary = DailySummaryModel.fromSamples(day);
+      expect(summary.rpm.max, 998);
+      expect(summary.rpm.min, 494);
+      expect(summary.coolantTemp.min, 80);
+    });
+
+    test('eventos de ignição do dia, incluindo a primeira partida', () {
+      final events = DailySummaryModel.fromSamples(day).ignitionEvents;
+      expect(events.map((e) => e.turnedOn), [true, false, true]);
+      expect(events.first.time, day[3].time);
+      expect(events[1].time, day[7].time);
+      expect(events[2].time, day[9].time);
+    });
+  });
 }

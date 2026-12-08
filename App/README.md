@@ -28,17 +28,20 @@ O código está em [telemetria_can](telemetria_can).
 
 ## Como os dados são lidos
 
-- **Estado atual:** depois do login, o app escuta `/telemetria/atual` e atualiza a tela a cada gravação.
-- **Online/offline:** o dispositivo aparece como offline quando não há amostra recente, depois de 10 segundos.
+- **Dispositivo do veículo:** o app lê o ESP32 informado no cadastro do veículo (campo "ID do dispositivo"), em `/telemetria/<ID do ESP32>`. Sem veículo cadastrado, as telas pedem o cadastro.
+- **Estado atual:** depois do login, o app escuta `/telemetria/<ID do ESP32>/atual` e atualiza a tela a cada gravação, que traz a média dos últimos 30 s.
+- **Online/offline:** o dispositivo aparece como offline quando não há amostra recente, depois de 75 segundos (mais de dois envios perdidos).
 - **Histórico:** o app baixa só as amostras do dia escolhido e calcula o resumo no celular. O resumo de dias passados fica guardado, para não baixar de novo.
-- **Eventos de ignição:** são deduzidos comparando amostras seguidas, porque o firmware não grava eventos.
+- **Médias e eventos:** o relatório usa só as médias de 30 s; os registros de evento (mudança de estado do motor) entram nos eventos de ignição. As amostras zeradas gravadas quando o ESP32 liga, antes do primeiro pacote CAN, são ignoradas.
+- **Eventos de ignição:** são deduzidos comparando amostras seguidas. Se o dia começa com uma partida, ela também conta.
 - **Horário:** as telas usam UTC-3, o mesmo fuso do firmware.
 
 ## Limitações
 
 - Não testado com o carro em movimento.
 - O app exibe os valores recebidos sem filtrar leituras incorretas, como [128 km/h com o carro parado](../Documentacao/08-Telemetria-CAN-Firebase.md#problemas-de-leitura-conhecidos).
-- Os dados não são separados por veículo: toda conta vê os mesmos dados, e o cadastro de veículo não altera o que é exibido.
+- O cadastro do veículo fica só no celular. O vínculo entre usuário e ESP32 ainda não está no banco, então qualquer conta que informar o ID consegue ler os dados daquele ESP32.
+- Como os valores são médias de 30 s, picos curtos (por exemplo, a velocidade máxima) não aparecem.
 - O campo de ar-condicionado é lido, mas não é mostrado, porque o sinal não foi testado.
 
 ## Como rodar

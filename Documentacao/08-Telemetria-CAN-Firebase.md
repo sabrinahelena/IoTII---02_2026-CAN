@@ -26,6 +26,14 @@ O código também calcula `motor.arCondicionado` a partir do bit 7 do byte 2 do 
 - `/telemetria/atual`: substituição pelo estado mais recente via set.
 - `/telemetria/historico`: novas amostras por push.
 - Intervalo de envio: 1 segundo, quando o Firebase está pronto.
+
+Esse é o comportamento do código publicado. A versão em uso em dezembro de 2026, ainda não publicada, grava de outro jeito, conforme observado no banco em 05/12/2026:
+
+- Caminho próprio por placa: `/telemetria/<ID do ESP32>/atual` e `/telemetria/<ID do ESP32>/historico`, com o campo `esp_id` ("ESP32_" seguido do endereço MAC).
+- `tipo: "media_30s"`: média dos últimos 30 s, gravada a cada 30 s.
+- `tipo: "evento_estado"`: gravado quando o estado do motor muda, com valores instantâneos e o campo `evento` (partida, em_funcionamento ou desligado).
+- `motor.freio` passou a ser um número (0 quando não acionado no período); o significado exato deve ser confirmado no código novo.
+- Quando o ESP32 liga, antes do primeiro pacote CAN, ele grava vários eventos com todos os valores zerados, alternando partida e desligado.
 - Monitor Serial: aproximadamente 250 ms.
 - [JSON ilustrativo completo](../DB/telemetria.example.json), com valores fictícios.
 

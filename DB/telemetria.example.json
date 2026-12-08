@@ -1,5 +1,7 @@
 {
-  "timestamp": "09/10/2026 14:00:00",
+  "esp_id": "ESP32_A1B2C3D4E5F6",
+  "tipo": "media_30s",
+  "timestamp": "05/12/2026 14:00:00",
   "painel": {
     "ignicao": true,
     "combustivel_pct": 75
@@ -9,7 +11,7 @@
     "velocidade_kmh": 0,
     "status": "em_funcionamento",
     "tempArref_c": 90,
-    "freio": false,
+    "freio": 0,
     "arCondicionado": false
   }
 }

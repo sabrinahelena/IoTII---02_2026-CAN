@@ -37,9 +37,19 @@ class _HomeScreenState extends State<HomeScreen> {
           vehicle != null ? '${vehicle.brand} ${vehicle.model}' : 'Meu veículo',
           style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
-        const Text('Informações em tempo real', style: TextStyle(color: AppColors.textLight)),
+        const Text(
+          'Média dos últimos 30 s, enviada pelo dispositivo',
+          style: TextStyle(color: AppColors.textLight),
+        ),
         const SizedBox(height: 16),
-        _ConnectionBanner(data: data, online: telemetry.isDeviceOnline, hasError: telemetry.hasLoadError),
+        _ConnectionBanner(
+          hasDevice: telemetry.deviceId != null,
+          hasVehicle: vehicle != null,
+          loading: telemetry.isLoading,
+          data: data,
+          online: telemetry.isDeviceOnline,
+          hasError: telemetry.hasLoadError,
+        ),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -109,11 +119,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
 /// Avisa quando não há dados ou quando os dados mostrados são antigos.
 class _ConnectionBanner extends StatelessWidget {
+  final bool hasDevice;
+  final bool hasVehicle;
+  final bool loading;
   final VehicleSnapshotModel? data;
   final bool online;
   final bool hasError;
 
-  const _ConnectionBanner({required this.data, required this.online, required this.hasError});
+  const _ConnectionBanner({
+    required this.hasDevice,
+    required this.hasVehicle,
+    required this.loading,
+    required this.data,
+    required this.online,
+    required this.hasError,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -121,13 +141,23 @@ class _ConnectionBanner extends StatelessWidget {
     final String text;
     final Color color;
 
-    if (hasError) {
+    if (!hasDevice) {
+      icon = Icons.link_off;
+      text = hasVehicle
+          ? 'O ID do dispositivo do veículo é inválido. Corrija no Perfil.'
+          : 'Cadastre seu veículo no Perfil, com o ID do dispositivo (ESP32), para ver os dados.';
+      color = AppColors.warning;
+    } else if (hasError) {
       icon = Icons.error_outline;
       text = 'Não foi possível ler os dados do dispositivo. Tentando novamente...';
       color = AppColors.danger;
+    } else if (loading) {
+      icon = Icons.hourglass_empty;
+      text = 'Carregando dados do dispositivo...';
+      color = AppColors.textLight;
     } else if (data == null) {
       icon = Icons.hourglass_empty;
-      text = 'Aguardando dados do dispositivo.';
+      text = 'Nenhum dado desse dispositivo ainda. Confira o ID no Perfil.';
       color = AppColors.textLight;
     } else if (online) {
       icon = Icons.wifi_tethering;

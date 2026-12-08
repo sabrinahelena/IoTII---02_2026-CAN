@@ -1,7 +1,7 @@
 import 'vehicle_snapshot_model.dart';
 
 /// Resumo de um dia de telemetria, calculado no celular a partir das amostras
-/// de /telemetria/historico. É o que as telas de Relatório e Histórico usam.
+/// do histórico do ESP32. É o que as telas de Relatório e Histórico usam.
 class DailySummaryModel {
   final int sampleCount;
   final SignalStats rpm;
@@ -28,31 +28,42 @@ class DailySummaryModel {
     final coolantTemp = _StatsBuilder();
     final events = <IgnitionEvent>[];
 
+    var count = 0;
     bool? previousIgnition;
     for (final sample in samples) {
       final data = sample.data;
+      if (!data.hasCanData) continue;
+      count++;
 
-      // Com o motor desligado o firmware manda RPM e velocidade zerados, o
-      // que distorceria mínimo e média.
-      if (data.rpm > 0) {
-        rpm.add(data.rpm);
-        speed.add(data.velocidadeKmh);
+      // Os eventos têm valores instantâneos, gravados fora do intervalo de
+      // 30 s; misturá-los às médias distorceria a média do dia.
+      if (data.type != SampleType.evento) {
+        // Com o motor desligado o firmware manda RPM e velocidade zerados, o
+        // que distorceria mínimo e média.
+        if (data.rpm > 0) {
+          rpm.add(data.rpm);
+          speed.add(data.velocidadeKmh);
+        }
+
+        // A temperatura continua com o último valor depois de desligar.
+        if (data.ignicao && data.tempArrefC > 0) {
+          coolantTemp.add(data.tempArrefC);
+        }
       }
 
-      // A temperatura continua com o último valor depois de desligar, e fica
-      // em zero até o primeiro pacote CAN.
-      if (data.ignicao && data.tempArrefC > 0) {
-        coolantTemp.add(data.tempArrefC);
-      }
-
-      if (previousIgnition != null && previousIgnition != data.ignicao) {
+      final changed = previousIgnition != null && previousIgnition != data.ignicao;
+      // O ESP32 liga junto com o carro: a primeira amostra do dia pode já ser
+      // o evento de partida.
+      final firstStart =
+          previousIgnition == null && data.ignicao && data.type == SampleType.evento;
+      if (changed || firstStart) {
         events.add(IgnitionEvent(turnedOn: data.ignicao, time: sample.time));
       }
       previousIgnition = data.ignicao;
     }
 
     return DailySummaryModel(
-      sampleCount: samples.length,
+      sampleCount: count,
       rpm: rpm.build(),
       speed: speed.build(),
       coolantTemp: coolantTemp.build(),

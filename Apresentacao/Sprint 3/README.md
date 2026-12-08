@@ -14,15 +14,16 @@ O sistema ainda **não foi testado com o carro em movimento** e ainda há proble
 
 | Previsto nos slides da sprint 2 | Situação | Observação |
 | --- | --- | --- |
-| Integrar o ESP32 ao Firebase | Realizado | Dados presentes em `/telemetria/atual` e `/telemetria/historico` |
-| Popular o banco com amostras reais | Realizado em parte | Amostras de 02/11/2026, das 11:56:50 às 13:32:46; ainda sem carro em movimento |
+| Integrar o ESP32 ao Firebase | Realizado | Dados presentes em `/telemetria/<ID do ESP32>/atual` e `/telemetria/<ID do ESP32>/historico` |
+| Popular o banco com amostras reais | Realizado em parte | Amostras de 02/11/2026 (uma por segundo) e de 05/12/2026 (médias de 30 s); ainda sem carro em movimento |
 | Conectar o aplicativo ao banco | Realizado em parte | Tela Informações exibindo dados reais; Relatório e Histórico implementados, com teste ainda a registrar |
 | Mapear dados para novas funcionalidades do app | Implementado | Status do motor, freio, combustível, relatório diário e eventos de ignição |
 | Deixar o hardware mais compacto e organizado | Sem registro nesta atualização | O grupo deve confirmar |
 
 ## Novidades no aplicativo
 
-- Leitura em tempo real de `/telemetria/atual` depois do login.
+- Leitura do ESP32 vinculado ao veículo cadastrado, em `/telemetria/<ID do ESP32>`.
+- Leitura em tempo real do estado atual depois do login.
 - Indicação de dispositivo online ou offline, com data e hora da última leitura.
 - Relatório diário com máximo, média e mínimo de RPM, velocidade e temperatura.
 - Histórico com velocidade máxima do dia e eventos de ignição deduzidos das amostras.
@@ -32,10 +33,12 @@ O sistema ainda **não foi testado com o carro em movimento** e ainda há proble
 
 | Problema | Solução |
 | --- | --- |
-| `/telemetria/atual` mantém o último valor com o ESP32 desligado | O app compara o horário da amostra com o horário atual e mostra "offline" |
+| O estado atual mantém o último valor com o ESP32 desligado | O app compara o horário da amostra com o horário atual e mostra "offline" |
 | O timestamp em texto (DD/MM/AAAA) não permite filtrar por data no banco | Filtro pelo horário contido nas chaves de push do Firebase |
-| O histórico cresce uma amostra por segundo | O app baixa só o dia escolhido e guarda o resumo dos dias passados |
-| O firmware não grava eventos de ignição | O app compara amostras seguidas e identifica quando a ignição muda |
+| O histórico crescia uma amostra por segundo | O firmware passou a gravar médias de 30 s; o app baixa só o dia escolhido e guarda o resumo dos dias passados |
+| Todos os ESP32 gravavam no mesmo lugar | Cada ESP32 grava em `/telemetria/<ID do ESP32>` e o app lê o ID do cadastro do veículo |
+| Eventos de ignição | O app compara amostras seguidas e usa os eventos de estado gravados pelo firmware |
+| O ESP32 grava amostras zeradas ao ligar | O app ignora amostras sem nenhum dado CAN |
 | RPM zerado e temperatura retida distorcem as médias | RPM e velocidade consideram só o motor ligado; temperatura, só a ignição ligada |
 
 ## Problemas e limitações atuais
@@ -44,7 +47,9 @@ O sistema ainda **não foi testado com o carro em movimento** e ainda há proble
 - **Carro em movimento:** ainda não testado.
 - **Segurança das regras:** qualquer usuário logado pode ler e escrever no banco, e o cadastro no app é aberto.
 - **TLS no firmware:** a validação de certificado continua desativada na versão publicada.
-- **Um único veículo:** os dados não são separados por veículo ou usuário, e o cadastro de veículo no app não altera os dados exibidos.
+- **Vínculo usuário–ESP32:** os dados são separados por ESP32, mas o vínculo com o usuário fica só no celular; as regras ainda não impedem uma conta de ler outro ESP32.
+- **Médias de 30 s:** picos curtos, como a velocidade máxima, não aparecem.
+- **Firmware novo:** o código com as médias de 30 s ainda não está no repositório.
 - **Mapa:** funcionalidade futura, pois o hardware não tem GPS.
 
 ## Material

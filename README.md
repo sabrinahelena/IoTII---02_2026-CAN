@@ -22,7 +22,7 @@ Os sinais contemplados são RPM, velocidade, temperatura do líquido de arrefeci
 
 A arquitetura mantém o fluxo apresentado na sprint 1. O firmware está configurado para CAN a 50 kbit/s, oscilador do MCP2515 de 8 MHz, CS no GPIO 5 e INT no GPIO 4. Esses parâmetros devem corresponder ao hardware e veículo utilizados.
 
-O estado atual é atualizado em `/telemetria/atual`; novas amostras são adicionadas a `/telemetria/historico`. O envio é programado para cada segundo quando o Firebase está pronto. A data/hora é obtida por NTP em UTC-3. Depois do login, o aplicativo acompanha o estado atual em tempo real e consulta o histórico por dia.
+Cada ESP32 grava em um caminho próprio: o estado atual em `/telemetria/<ID do ESP32>/atual` e novas amostras em `/telemetria/<ID do ESP32>/historico`. A versão atual do firmware envia a média dos últimos 30 s e um registro a cada mudança de estado do motor. A data/hora é obtida por NTP em UTC-3. Depois do login, o aplicativo lê o ESP32 informado no cadastro do veículo, acompanha o estado atual em tempo real e consulta o histórico por dia.
 
 ## Situação do projeto
 

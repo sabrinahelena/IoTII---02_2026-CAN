@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/models/vehicle_model.dart';
+import '../../data/repositories/telemetry_repository.dart';
 import '../../providers/vehicle_provider.dart';
 
 /// Formulário de cadastro/edição do veículo.
@@ -147,20 +148,27 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _deviceIdController,
+              textCapitalization: TextCapitalization.characters,
+              autocorrect: false,
               decoration: const InputDecoration(
                 labelText: 'ID do dispositivo CAN (ESP32)',
-                hintText: 'ex: ESP32-CAN-01',
+                hintText: 'ex: ESP32_A1B2C3D4E5F6',
                 prefixIcon: Icon(Icons.developer_board_outlined),
               ),
-              validator: (value) => (value == null || value.trim().isEmpty)
-                  ? 'Informe o ID do dispositivo'
-                  : null,
+              validator: (value) {
+                final id = value?.trim() ?? '';
+                if (id.isEmpty) return 'Informe o ID do dispositivo';
+                if (!TelemetryRepository.isValidDeviceId(id)) {
+                  return 'Use só letras, números, _ e -';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 8),
             const Text(
-              'Esse ID identifica qual leitor CAN está enviando os dados '
-                  'pra esse veículo — coloque o mesmo nome/ID configurado no '
-                  'firmware do ESP32.',
+              'É o ID que o ESP32 usa no Firebase: "ESP32_" seguido do '
+                  'endereço MAC da placa. O app lê os dados gravados em '
+                  'telemetria/<ID>.',
               style: TextStyle(fontSize: 12, color: AppColors.textLight),
             ),
             const SizedBox(height: 24),

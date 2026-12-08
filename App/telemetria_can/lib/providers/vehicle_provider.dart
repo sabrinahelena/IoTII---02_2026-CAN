@@ -19,7 +19,11 @@ class VehicleProvider extends ChangeNotifier {
     notifyListeners();
 
     _vehicles = await _repository.getAllVehicles();
-    _selectedVehicle ??= _vehicles.isNotEmpty ? _vehicles.first : null;
+    // Pega a versão recém-lida do veículo escolhido: depois de editar, o
+    // objeto antigo ainda teria o ID de dispositivo anterior.
+    final selectedId = _selectedVehicle?.id;
+    _selectedVehicle = _vehicles.where((v) => v.id == selectedId).firstOrNull ??
+        (_vehicles.isNotEmpty ? _vehicles.first : null);
 
     _isLoading = false;
     notifyListeners();

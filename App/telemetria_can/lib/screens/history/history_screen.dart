@@ -88,6 +88,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsProvider>();
+    final hasDevice = context.watch<TelemetryProvider>().deviceId != null;
 
     return Scaffold(
       appBar: AppBar(
@@ -130,6 +131,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 }
                 if (snapshot.hasError) {
                   return const _Message('Não foi possível carregar os dados. Puxe a tela para baixo para tentar de novo.');
+                }
+                if (!hasDevice) {
+                  return const _Message('Cadastre seu veículo no Perfil, com o ID do dispositivo (ESP32), para ver o histórico.');
                 }
                 return _DayHistory(summary: snapshot.data!, speedLimit: settings.speedLimit);
               },

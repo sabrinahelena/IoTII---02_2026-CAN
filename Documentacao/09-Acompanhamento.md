@@ -24,7 +24,8 @@ Validar a persistência implementada no firmware.
 
 - [x] Compilar e executar o firmware com configuração local.
 - [x] Comprovar set em /telemetria/atual e push em /telemetria/historico.
-- [ ] Confirmar se a versão executada é igual à publicada.
+- [ ] Publicar no repositório a versão do firmware com médias de 30 s e caminho por ESP32.
+- [ ] Evitar os eventos zerados gravados quando o ESP32 liga.
 - [ ] Registrar resultados dos callbacks e amostras sem credenciais.
 - [ ] Restringir a escrita à conta do ESP32 e testar acessos permitidos/negados.
 - [ ] Definir a retenção do histórico.
@@ -46,7 +47,8 @@ Definir o acesso do app ao Firebase, sem API própria.
 - [x] Documentar o contrato dos campos.
 - [x] Registrar exemplo de consulta sem identificadores privados.
 - [ ] Configurar e testar regras de leitura.
-- [ ] Decidir se os dados serão separados por veículo e usuário.
+- [x] Separar os dados por ESP32 (`/telemetria/<ID do ESP32>`) e ler no app pelo cadastro do veículo.
+- [ ] Registrar no banco o vínculo entre usuário e ESP32 e aplicar nas regras.
 
 ## Coletar informações pelo aplicativo
 
